@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf7ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="ممتلئ بالفراغ — الكتاب المسموع والمقروء">
+<title>ممتلئ بالفراغ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23faf7ef'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%231f1b15' font-family='serif'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://momtale-reader.github.io" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#faf7ef;--card:#fffdf8;--ink:#1f1b15;--ink-2:#4a4238;--muted:#9c9283;--rule:#e8dfcc;--bar-h:126px;--chap-h:0px;--fs:1.30rem;--lh:2.02;--measure:40rem;--ease:cubic-bezier(.22,.61,.36,1);
+    --sans:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif}
+  html,body{height:100%;margin:0;background:var(--paper);color:var(--ink);overflow:hidden}
+  body{font-family:'Amiri','Noto Naskh Arabic','Traditional Arabic',serif;-webkit-font-smoothing:antialiased}
+  #top{position:fixed;top:0;left:0;right:0;height:calc(58px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);
+    display:flex;align-items:center;justify-content:space-between;background:var(--paper);z-index:6}
+  #reader{position:fixed;top:0;bottom:var(--bar-h);left:0;right:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  #flow{max-width:var(--measure);margin:0 auto;padding:calc(82px + env(safe-area-inset-top)) 22px 40px;font-size:var(--fs);line-height:var(--lh);text-align:justify}
+  .titlepage{text-align:center;padding:12vh 0 8vh}
+  .titlepage h1{font-size:2.35rem;margin:0 0 1.2rem;font-weight:400;line-height:1.5}
+  #bar{position:fixed;bottom:0;left:0;right:0;z-index:7;background:#fbf8f1;border-top:1px solid var(--rule)}
+  #boot{max-width:var(--measure);margin:0 auto;padding:0 22px;font-family:var(--sans);font-size:.8rem;color:var(--muted);text-align:center}
+  .skeleton{opacity:.55}
+</style>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<header id="top">
+  <div class="tools">
+    <button id="tocBtn" class="hbtn" aria-label="الفهرس" title="الفهرس">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
+    </button>
+    <button id="bmBtn" class="hbtn" aria-label="بوكمارك" title="بوكمارك">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h10v15l-5-3.7-5 3.7z"/></svg>
+    </button>
+    <button id="forceBtn" class="pill" aria-label="تحديث كامل" title="تحديث كامل">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg>
+      <span id="forceLbl">تحديث كامل</span>
+    </button>
+  </div>
+  <div class="brand">ممتلئ بالفراغ</div>
+  <div class="pageinfo"><span id="pageNum">—</span></div>
+</header>
+
+<div id="chapbar" class="chapbar" hidden>
+  <div class="cbin">
+    <div class="cb1" id="cb1"></div>
+    <div class="cb2" id="cb2"></div>
+  </div>
+</div>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="panel" class="panel" hidden aria-label="الفهرس">
+  <div class="grab"></div>
+  <div class="panel-head">
+    <span>الفهرس</span>
+    <button id="panelClose" class="hbtn" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="panel-body">
+    <div class="now" id="nowBox">—</div>
+    <div class="quick" id="quickRow"></div>
+    <div class="sect">
+      <div class="sect-title">حجم الخط</div>
+      <div class="fontrow">
+        <button class="fbtn" data-fs="-1" aria-label="خط أصغر">أ−</button>
+        <div class="fsdots" id="fsDots"></div>
+        <button class="fbtn" data-fs="1" aria-label="خط أكبر">أ+</button>
+      </div>
+    </div>
+    <div class="sect">
+      <div class="sect-title">البوكماركات</div>
+      <div id="bmList" class="list"></div>
+      <button id="bmAdd" class="addbtn">+ بوكمارك عند المكان الحالي</button>
+    </div>
+    <div class="sect">
+      <div class="sect-title">الفهرس</div>
+      <input id="tocSearch" class="search" type="search" inputmode="search" placeholder="دوّر على فصل…" aria-label="بحث في الفهرس">
+      <div id="tocList" class="list toc"></div>
+    </div>
+    <div class="sect foot">
+      <button id="rfBtn" class="addbtn">تحديث النسخة</button>
+      <div id="verLine" class="ver"></div>
+    </div>
+  </div>
+</aside>
+
+<main id="reader">
+  <div id="flow"><div id="boot">بيتحمّل الكتاب…</div></div>
+</main>
+
+<div id="resume" class="resume" hidden>
+  <span id="resumeTxt"></span>
+  <button id="resumeGo" class="chip">كمّل</button>
+  <button id="resumeFromStart" class="chip ghost">من الأول</button>
+</div>
+
+<button id="jump" class="jump" hidden aria-label="ارجع للكلمة اللي بتتقرأ">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13"/><path d="M6 12.5l6 6 6-6"/></svg>
+</button>
+
+<div id="fade"></div>
+
+<footer id="bar">
+  <div class="bar-inner">
+    <div class="track" id="track">
+      <div class="rail"></div>
+      <div class="buf" id="buf"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+      <div class="tip" id="tip">٠٠:٠٠</div>
+    </div>
+
+    <div class="bar-row">
+      <button id="prev" class="icon-btn pg" aria-label="الصفحة السابقة">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <button id="back15" class="icon-btn sk" aria-label="ارجع ١٥ ثانية">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+      </button>
+
+      <button id="play" class="play" aria-label="تشغيل">
+        <svg class="ic ic-play" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.2v13.6L19.2 12z" fill="currentColor"/></svg>
+        <svg class="ic ic-pause" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/></svg>
+      </button>
+
+      <button id="fwd15" class="icon-btn sk" aria-label="قدّم ١٥ ثانية">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></svg>
+      </button>
+
+      <button id="next" class="icon-btn pg" aria-label="الصفحة التالية">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+
+      <div class="time" id="timeBox" role="button" tabindex="0" aria-label="تبديل عرض الوقت"><span id="tcur">٠٠:٠٠</span><span class="sep">/</span><span id="ttot">٠٠:٠٠</span></div>
+
+      <button id="speedBtn" class="speed" aria-label="سرعة التشغيل"><span id="speedLbl">١×</span></button>
+    </div>
+    <div class="menu" id="speedMenu" hidden></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var b=document.getElementById('bar'), r=document.documentElement, cb=document.getElementById('chapbar');
+  function set(){ r.style.setProperty('--bar-h', b.offsetHeight+'px');
+    r.style.setProperty('--chap-h', (cb && cb.offsetHeight || 0)+'px'); }
+  set(); addEventListener('resize', set); addEventListener('orientationchange', function(){setTimeout(set,120)});
+  if(window.ResizeObserver) new ResizeObserver(set).observe(b);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(set);
+})();
+</script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
