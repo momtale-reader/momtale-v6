@@ -6,7 +6,7 @@
 
 /* ------------------------------------------------------------------ config */
 const BASE = 'https://momtale-reader.github.io/momtale-v3/';
-const V = '3';
+const V = '4';
 /* Bump AUDIO_V whenever the audio in momtale-v3 changes. It goes on every audio URL, so a new
    value makes every browser fetch fresh bytes by itself - no button, no waiting for a cache to expire. */
 const AUDIO_V = 'b7e2c15';
@@ -250,7 +250,7 @@ function assemble(payload){
     for(let k=0;k<p.count;k++){
       const start=wi, cnt=p.wc[k], base=p.ws[k];
       for(let j=0;j<cnt;j++){ WT0[wi]=p.wt0[base+j]+o; WT1[wi]=p.wt1[base+j]+o; wi++; }
-      SENT[si]={idx:si, p:pi, text:p.text[k], a:p.a[k]+o, b:p.b[k]+o, page:p.page[k], ws:start, wc:cnt, el:null, wel:null};
+      SENT[si]={idx:si, p:pi, text:p.text[k], a:p.a[k]+o, b:p.b[k]+o, page:p.page[k], ws:start, wc:cnt, kind:(p.kind?p.kind[k]:0), el:null, wel:null};
       si++;
     }
   }
@@ -290,16 +290,27 @@ function buildText(meta){
         sec.appendChild(pn); shownPage=s.page;
       }
       const span=document.createElement('span');
-      span.className='u'; span.dataset.i=s.idx; span.textContent=s.text+' ';
+      span.className='u'+(s.kind===1?' h':s.kind===2?' line':''); span.dataset.i=s.idx; span.textContent=s.text+' ';
       sec.appendChild(span); s.el=span;
     }
     frag.appendChild(sec);
   }
   flow.appendChild(frag);
 
-  /* chapter headings sit in the flow, at the sentence where they start */
+  /* chapter headings sit in the flow, at the sentence where they start.
+     When the heading is already its own line in the text (kind 1), that line is the heading:
+     give it the level's style instead of adding a second copy of the same words. */
+  const nm=t=>String(t).replace(/[•:،.؛\s]/g,'');
+  const headByText=new Map();
+  SENT.forEach(s=>{ if(s.kind===1) headByText.set(nm(s.text), s); });
   TOCG.forEach(e=>{
     if(e.l>2) return;
+    const hs=headByText.get(nm(e.t));
+    if(hs && hs.el){
+      hs.kind = e.l===1 ? 3 : 1;
+      hs.el.className = 'u ' + (e.l===1 ? 'h1' : 'h');
+      return;
+    }
     const i=sentIndexFor(e.g+0.02);
     const tgt=SENT[i]?SENT[i].el:null;
     if(!tgt || !tgt.parentNode) return;

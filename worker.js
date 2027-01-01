@@ -16,12 +16,13 @@ function buildPart(p){
   const count=u.length;
   const text=new Array(count), a=new Float64Array(count), b=new Float64Array(count), page=new Int32Array(count);
   const ws=new Int32Array(count), wc=new Int32Array(count);
+  const kind=new Uint8Array(count);
   let totalWords=0;
   for(let i=0;i<count;i++){
     const s=u[i];
     const words=String(s[0]||'').split(/\s+/).filter(Boolean);
     text[i]=words.join(' ');
-    a[i]=+s[1]||0; b[i]=+s[2]||0; page[i]=+s[3]||0;
+    a[i]=+s[1]||0; b[i]=+s[2]||0; page[i]=+s[3]||0; kind[i]=+s[5]||0;
     ws[i]=totalWords; wc[i]=words.length; totalWords+=words.length;
   }
   const wt0=new Float64Array(totalWords), wt1=new Float64Array(totalWords);
@@ -44,7 +45,7 @@ function buildPart(p){
       }
     }
   }
-  return {dur:+p.dur||0, count, text, a, b, page, ws, wc, wt0, wt1, totalWords};
+  return {dur:+p.dur||0, count, text, a, b, page, ws, wc, wt0, wt1, totalWords, kind};
 }
 
 /* the parsed book is kept locally, keyed by the data hash, so a repeat visit reads no book data at all */
@@ -77,11 +78,13 @@ function idbPut(k,v){
 self.onmessage=async function(e){
   const base=e.data.base, dataBase=(e.data.data!==undefined?e.data.data:base), q=e.data.q;
   try{
-    const key='b:'+q;
+    let ver='';
+    try{ const vr=await fetch(dataBase+'data/ver.js',{cache:'no-cache'}); if(vr.ok) ver=(await vr.text()).trim().replace(/\s+/g,''); }catch(err){}
+    const key='b:'+q+':'+ver;
     const hit=await idbGet(key);
     if(hit && hit.parts && hit.parts.length){
       const transfer=[];
-      hit.parts.forEach(p=>{ transfer.push(p.a.buffer,p.b.buffer,p.page.buffer,p.ws.buffer,p.wc.buffer,p.wt0.buffer,p.wt1.buffer); });
+      hit.parts.forEach(p=>{ transfer.push(p.a.buffer,p.b.buffer,p.page.buffer,p.ws.buffer,p.wc.buffer,p.wt0.buffer,p.wt1.buffer); if(p.kind) transfer.push(p.kind.buffer); });
       hit.ok=true; hit.cached=true; hit.sizes={book:0,toc:0};
       self.postMessage(hit, transfer);
       return;
@@ -100,7 +103,7 @@ self.onmessage=async function(e){
     if(!B||!B.parts) throw new Error('book.js is not in the expected shape');
     const parts=(B.parts||[]).map(buildPart);
     const transfer=[];
-    parts.forEach(p=>{ transfer.push(p.a.buffer,p.b.buffer,p.page.buffer,p.ws.buffer,p.wc.buffer,p.wt0.buffer,p.wt1.buffer); });
+    parts.forEach(p=>{ transfer.push(p.a.buffer,p.b.buffer,p.page.buffer,p.ws.buffer,p.wc.buffer,p.wt0.buffer,p.wt1.buffer); if(p.kind) transfer.push(p.kind.buffer); });
     const payload={
       ok:true,
       title:B.title||'', sub:B.sub||'', author:B.author||'',

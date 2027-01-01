@@ -80,6 +80,9 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .u{transition:background-color .35s var(--ease);border-radius:4px;padding:.06em 0;cursor:pointer}
 .u.cur{background:var(--hl-sent);box-shadow:0 0 0 .38em var(--hl-sent);border-radius:3px}
 .u.flash{animation:sentflash .55s var(--ease)}
+.u.h{display:block;font-weight:700;margin:1.7rem 0 .5rem;line-height:1.75}
+.u.line{display:block;margin:.9rem 0 .1rem}
+.u.h1{display:block;text-align:center;font-weight:700;font-size:1.3rem;line-height:1.65;margin:3rem 0 1.2rem}
 @keyframes sentflash{0%{background:rgba(206,180,116,.55);box-shadow:0 0 0 .3em rgba(206,180,116,.55)}100%{background:transparent;box-shadow:none}}
 .w{cursor:pointer;border-radius:3px;transition:background-color .13s linear,box-shadow .13s linear}
 .w:hover{background:rgba(206,180,116,.3)}
