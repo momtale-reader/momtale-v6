@@ -1,1 +1,1 @@
-window.DATA_V="2027-01-01z24";
+window.DATA_V="2027-01-01z25";
