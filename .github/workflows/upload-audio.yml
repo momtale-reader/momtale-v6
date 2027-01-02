@@ -1,0 +1,29 @@
+name: upload-audio
+on:
+  push:
+    branches: [ audio ]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Upload assets to the tag in .audio-tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=$(tr -d '[:space:]' < .audio-tag)
+          echo "tag=$TAG"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --notes "Segment audio for the v6 reader ($TAG)."
+          fi
+          while read -r f; do
+            [ -z "$f" ] && continue
+            echo "uploading audio/$f"
+            gh release upload "$TAG" "audio/$f" --clobber
+          done < audio-manifest.txt
+          gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"'
