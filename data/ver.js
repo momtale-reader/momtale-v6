@@ -1,1 +1,1 @@
-window.DATA_V="z71";
+window.DATA_V="z72";
