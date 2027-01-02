@@ -9,7 +9,7 @@ const BASE = 'https://momtale-reader.github.io/momtale-v3/';
 const V = '4';
 /* Bump AUDIO_V whenever the audio in momtale-v3 changes. It goes on every audio URL, so a new
    value makes every browser fetch fresh bytes by itself - no button, no waiting for a cache to expire. */
-const AUDIO_V = 'z91';
+const AUDIO_V = 'z92';
 const PERF = /[?&]perf=1/.test(location.search);
 const T0 = performance.now();
 function log(){ if(PERF) console.log.apply(console, ['[perf]'].concat([].slice.call(arguments))); }
