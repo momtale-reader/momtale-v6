@@ -1,0 +1,29 @@
+name: publish-audio-release
+on:
+  push:
+    paths:
+      - '.github/workflows/release-audio.yml'
+      - 'audio-manifest.txt'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Create release and upload segment audio
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! gh release view audio-v1 >/dev/null 2>&1; then
+            gh release create audio-v1 --title "Audio v1" --notes "Segment audio for the v6 reader. Served as release assets so the published site stays small."
+          fi
+          while read -r f; do
+            [ -z "$f" ] && continue
+            echo "uploading audio/$f"
+            gh release upload audio-v1 "audio/$f" --clobber
+          done < audio-manifest.txt
+          gh release view audio-v1 --json assets -q '.assets[] | "\(.name) \(.size)"'
